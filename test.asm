@@ -1,6 +1,6 @@
 section .data
     msg: db "Hello, world!", 10
-    arr: dd 1, 2, 3, 4, 5, 6
+    arr: dd 10, 4, 8, 5, 3, 4
     len_arr equ ($-arr)/4
 
 section .text
@@ -9,10 +9,53 @@ section .text
 _start:
     mov rax, arr
     mov rbx, len_arr
-    mov dword [rax+0*4], 99
+    call bubble_sort
     call print_arr
 
     call exit
+
+; input:
+; rax = arr
+; rbx = len
+bubble_sort:
+    push rcx
+    push rdx
+    push rsi
+    push rdi
+    push r8
+    push r9
+
+    mov rcx, 0        ; counter for i loop
+    lea rdx, [rbx-1]  ; len-1
+    .sort_i:  
+        mov rsi, 0    ; counter for j loop
+        ; len-i-1
+        mov rdi, rbx
+        sub rdi, rcx
+        dec rdi
+        .sort_j:
+            mov r8d, [rax+rsi*4]    ; arr[j]
+            mov r9d, [rax+rsi*4+4]  ; arr[j+1]
+            cmp r8d, r9d
+            jle .no_swap
+
+            mov [rax+rsi*4], r9d   
+            mov [rax+rsi*4+4], r8d      
+        .no_swap:
+            inc rsi
+            cmp rsi, rdi
+            jl .sort_j
+        inc rcx
+        cmp rcx, rdx 
+        jl .sort_i
+    .close:
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        ret
 
 ; input:
 ; rax = arr
@@ -56,9 +99,8 @@ print_num:
 
     mov rcx, 0
     mov rbx, 10
-
     .extract:
-        xor rdx, rdx
+        mov rdx, 0
         div rbx
         add rdx, '0'
         push rdx 
@@ -68,7 +110,6 @@ print_num:
         je .print
 
         jmp .extract
-
     .print:
         cmp rcx, 0
         je .close
@@ -76,8 +117,7 @@ print_num:
         pop rax
         call print_char
         dec rcx
-        jmp .print
-        
+        jmp .print   
     .close:
         pop rdx
         pop rcx
